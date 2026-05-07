@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NP, NP-Hard & NP-Complete</title>
+  
+  <!-- GSAP Core + Plugins -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/TextPlugin.min.js"></script>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Sans:wght@300;400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg:        #090e1a;
+      --surface:   #0f1829;
+      --border:    #1e2d4a;
+      --cyan:      #00e5ff;
+      --amber:     #ffb300;
+      --green:     #00e676;
+      --red:       #ff5252;
+      --text:      #e8f0fe;
+      --muted:     #7a8fb5;
+      --white:     #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+    
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 18px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Playfair Display', serif;
+      color: var(--white);
+      margin: 0 0 20px 0;
+    }
+
+    h2 { font-size: 52px; }
+    @media (min-width: 1024px) { h2 { font-size: 64px; } }
+
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-npc { background: var(--red); color: var(--white); }
+    .badge-nph { background: var(--amber); color: var(--bg); }
+    .badge-np  { background: var(--cyan); color: var(--bg); }
+    .badge-p   { background: var(--green); color: var(--bg); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      position: relative;
+    }
+    .card-p { border-left: 4px solid var(--green); }
+    .card-np { border-left: 4px solid var(--cyan); }
+    .card-nph { border-left: 4px solid var(--amber); }
+    .card-npc { border-left: 4px solid var(--red); }
+    
+    .card-def { border-left: 4px solid var(--cyan); font-style: italic; }
+    .card-def-amber { border-left: 4px solid var(--amber); font-style: italic; }
+    .card-def-purple { border-left: 4px solid #b388ff; font-style: italic; }
+
+    .btn {
+      background: transparent;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font-family: 'JetBrains Mono', monospace;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.3s;
+      margin-right: 10px;
+    }
+    .btn:hover { background: var(--cyan); color: var(--bg); }
+    .btn-reset { border-color: var(--muted); color: var(--muted); }
+    .btn-reset:hover { background: var(--muted); color: var(--bg); }
+
+    .math { font-family: 'JetBrains Mono', monospace; }
+
+    /* Navigation */
+    nav {
+      position: fixed;
+      top: 0; left: 0; width: 100%;
+      height: 70px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 40px;
+      background: rgba(9, 14, 26, 0.85);
+      backdrop-filter: blur(10px);
+      z-index: 1000;
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 20px;
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+    }
+    .nav-dot {
+      width: 8px; height: 8px;
+      background: var(--cyan);
+      border-radius: 50%;
+      margin-left: 8px;
+      box-shadow: 0 0 10px var(--cyan);
+    }
+    .nav-links { display: flex; gap: 30px; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      position: relative;
+      transition: color 0.3s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--white); }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0; width: 0; height: 2px;
+      background: var(--cyan);
+      transition: width 0.3s;
+    }
+    .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0; width: 0; height: 3px;
+      background: var(--cyan);
+      z-index: 1001;
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    /* Sections Layout */
+    .section {
+      min-height: 100vh;
+      padding: 100px 40px 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Grid Layouts */
+    .split {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+    @media(min-width: 900px) {
+      .split { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* Hero */
+    #hero { position: relative; text-align: center; }
+    .galactic-aura {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 1000px;
+      height: 1000px;
+      margin-top: -500px;
+      margin-left: -500px;
+      background: radial-gradient(circle, rgba(0, 229, 255, 0.15) 0%, rgba(0, 229, 255, 0.05) 30%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(50px);
+    }
+    .hero-title-wrapper { perspective: 800px; display: inline-block; }
+    .hero-title-word { display: inline-block; transform-style: preserve-3d; margin-right: 15px; }
+    .hero-subtitle { font-family: 'JetBrains Mono', monospace; color: var(--cyan); letter-spacing: 0.1em; height: 30px; }
+    .hero-bg {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      z-index: -1; opacity: 0.4; pointer-events: none;
+    }
+    .chevron {
+      position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+      font-size: 24px; color: var(--muted);
+      animation: bounce 2s infinite;
+    }
+    @keyframes bounce { 0%, 20%, 50%, 80%, 100% { transform: translateY(0) translateX(-50%); } 40% { transform: translateY(-15px) translateX(-50%); } 60% { transform: translateY(-7px) translateX(-50%); } }
+
+    /* SVGs & Graphs */
+    .svg-container { width: 100%; height: 500px; position: relative; }
+    svg { width: 100%; height: 100%; overflow: visible; }
+    
+    .node {
+      fill: var(--surface);
+      stroke: var(--border);
+      stroke-width: 2;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+    .node:hover { transform: scale(1.15); stroke: var(--cyan); }
+    .node-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      fill: var(--text);
+      text-anchor: middle;
+      dominant-baseline: middle;
+      pointer-events: none;
+    }
+    .edge { stroke: var(--border); stroke-width: 2; }
+    
+    /* Graph states */
+    .clique-node { stroke: var(--cyan); fill: rgba(0, 229, 255, 0.2); filter: drop-shadow(0 0 8px var(--cyan)); }
+    .clique-edge { stroke: var(--cyan); stroke-width: 4; }
+    
+    .indset-node { stroke: var(--amber); fill: rgba(255, 179, 0, 0.2); filter: drop-shadow(0 0 8px var(--amber)); }
+    .dim-node { opacity: 0.3; }
+    .dim-edge { stroke: var(--border); opacity: 0.2; }
+    
+    .vc-node { stroke: var(--amber); fill: var(--amber); }
+
+    .graph-status {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--green);
+      min-height: 24px;
+      margin-top: 15px;
+      text-align: center;
+    }
+    
+    .graph-controls { text-align: center; margin-top: 20px; }
+
+    /* Euler Diagram */
+    .euler-ellipse { fill: transparent; stroke-width: 3; stroke-dasharray: 2000; stroke-dashoffset: 2000; }
+    .euler-npc-region { fill: transparent; transition: fill 1s; }
+    .euler-label { font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: bold; opacity: 0; }
+
+    /* Accordion / Reductions */
+    .accordion-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; margin-bottom: 15px; overflow: hidden;
+    }
+    .accordion-header {
+      padding: 20px 24px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+      background: rgba(30, 45, 74, 0.2); transition: background 0.3s;
+    }
+    .accordion-header:hover { background: rgba(30, 45, 74, 0.5); }
+    .accordion-title { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--cyan); margin: 0; }
+    .accordion-icon { transition: transform 0.3s; }
+    .accordion-content { height: 0; padding: 0 24px; overflow: hidden; }
+
+    /* Tooltip */
+    .tooltip {
+      position: absolute;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+    
+    .center-text { text-align: center; }
+    
+    /* Footer */
+    .end-quote { font-family: 'Playfair Display', serif; font-size: 42px; font-style: italic; color: var(--cyan); text-align: center; margin-top: 60px; text-shadow: 0 0 20px rgba(0, 229, 255, 0.4); }
+
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <div id="progress-bar"></div>
+  <nav>
+    <a href="#hero" class="nav-logo">NP Complete<span class="nav-dot"></span></a>
+    <div class="nav-links">
+      <a href="#foundations">Foundations</a>
+      <a href="#clique">Clique</a>
+      <a href="#indset">Ind. Set</a>
+      <a href="#vc">Vertex Cover</a>
+      <a href="#reductions">Reductions</a>
+    </div>
+  </nav>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <!-- Hero Section -->
+  <section id="hero" class="section">
+    <div class="galactic-aura" id="galactic-aura"></div>
+    <svg class="hero-bg" id="hero-bg"></svg>
+    <div style="z-index: 10;">
+      <h1 class="hero-title">
+        <span class="hero-title-word">NP,</span>
+        <span class="hero-title-word">NP-Hard</span>
+        <span class="hero-title-word">&amp;</span>
+        <span class="hero-title-word">NP-Complete</span>
+      </h1>
+      <div class="hero-subtitle" id="hero-subtitle"></div>
+    </div>
+    <div class="chevron">↓</div>
+  </section>
+
+  <!-- Foundations Section -->
+  <section id="foundations" class="section">
+    <div class="split">
+      <div class="reveal">
+        <span class="tag">§ 01 — Foundations</span>
+        <h2>Complexity Classes</h2>
+        <div class="card card-p">
+          <strong>P</strong> — Problems solvable in polynomial time. (Easy to find).
+        </div>
+        <div class="card card-np">
+          <strong>NP</strong> — Problems verifiable in polynomial time. (Easy to check).
+        </div>
+        <div class="card card-nph">
+          <strong>NP-Hard</strong> — At least as hard as every NP problem.
+        </div>
+        <div class="card card-npc">
+          <strong>NP-Complete</strong> — NP ∩ NP-Hard. The hardest problems in NP.
+        </div>
+      </div>
+      <div class="reveal svg-container" id="euler-container">
+        <!-- SVG will be generated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Clique Section -->
+  <section id="clique" class="section">
+    <div class="reveal">
+      <span class="tag">§ 02 — Clique</span>
+      <h2>The Clique Problem</h2>
+      <div class="card card-def">
+        <strong>Input</strong>: Graph G = (V, E), integer k<br>
+        <strong>Question</strong>: Does G contain a clique of size k? (a complete subgraph on k vertices)
+      </div>
+      <span class="badge badge-npc">NP-Complete</span>
+      <p>A clique is a subset of vertices such that every two distinct vertices are adjacent. Finding the maximum clique is computationally intractable for large graphs.</p>
+    </div>
+    
+    <div class="reveal svg-container">
+      <svg id="svg-clique" viewBox="-250 -250 500 500"></svg>
+    </div>
+    <div class="reveal graph-controls">
+      <button class="btn btn-play" id="btn-play-clique">Play</button>
+      <button class="btn btn-reset" id="btn-reset-clique">Reset</button>
+      <div class="graph-status" id="status-clique"></div>
+    </div>
+  </section>
+
+  <!-- Independent Set Section -->
+  <section id="indset" class="section">
+    <div class="split">
+      <div>
+        <div class="reveal svg-container">
+          <svg id="svg-indset" viewBox="-250 -250 500 500"></svg>
+        </div>
+        <div class="reveal graph-controls">
+          <button class="btn btn-play" id="btn-play-indset">Play</button>
+          <button class="btn btn-reset" id="btn-reset-indset">Reset</button>
+          <div class="graph-status" id="status-indset"></div>
+        </div>
+      </div>
+      <div class="reveal">
+        <span class="tag">§ 03 — Independent Set</span>
+        <h2>The Independent Set Problem</h2>
+        <div class="card card-def-amber">
+          <strong>Input</strong>: Graph G = (V, E), integer k<br>
+          <strong>Question</strong>: Does G contain an independent set of size k? (no two vertices share an edge)
+        </div>
+        <span class="badge badge-npc">NP-Complete</span>
+        <p>An independent set is a set of vertices in a graph, no two of which are adjacent. It is the exact opposite of a clique conceptually.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Vertex Cover Section -->
+  <section id="vc" class="section">
+    <div class="reveal center-text">
+      <span class="tag">§ 04 — Vertex Cover</span>
+      <h2>The Vertex Cover Problem</h2>
+      <div class="card card-def-purple" style="text-align: left; max-width: 800px; margin: 0 auto 20px;">
+        <strong>Input</strong>: Graph G = (V, E), integer k<br>
+        <strong>Question</strong>: Does G have a vertex cover of size k? (a set S ⊆ V such that every edge has at least one endpoint in S)
+      </div>
+      <span class="badge badge-npc">NP-Complete</span>
+    </div>
+    
+    <div class="reveal svg-container">
+      <svg id="svg-vc" viewBox="-250 -250 500 500"></svg>
+    </div>
+    <div class="reveal graph-controls">
+      <button class="btn btn-play" id="btn-play-vc">Play</button>
+      <button class="btn btn-reset" id="btn-reset-vc">Reset</button>
+      <div class="graph-status" id="status-vc"></div>
+    </div>
+  </section>
+
+  <!-- The Connection Section -->
+  <section id="duality" class="section">
+    <div class="reveal center-text">
+      <span class="tag">§ 05 — The Duality</span>
+      <h2>The Elegant Duality</h2>
+    </div>
+    <div class="split reveal">
+      <div class="card">
+        <h3>Clique</h3>
+        <p>A subset of mutually adjacent nodes.</p>
+      </div>
+      <div class="card">
+        <h3>Independent Set</h3>
+        <p>A subset of mutually non-adjacent nodes.</p>
+      </div>
+    </div>
+    <div class="card card-def-amber reveal center-text" style="box-shadow: 0 0 20px rgba(0, 229, 255, 0.1);">
+      <strong>Theorem</strong>: S is an Independent Set in G <span class="math">⟺</span> S is a Clique in the complement graph Ḡ
+    </div>
+    <div class="card card-def-purple reveal center-text">
+      <strong>Theorem</strong>: S is a Vertex Cover in G <span class="math">⟺</span> V \ S is an Independent Set in G
+    </div>
+  </section>
+
+  <!-- Reductions Section -->
+  <section id="reductions" class="section">
+    <div class="reveal">
+      <span class="tag">§ 06 — Reductions</span>
+      <h2>Proving NP-Completeness</h2>
+      <p>To prove a problem X is NP-Complete, show: (1) X ∈ NP, and (2) reduce a known NP-Complete problem to X in polynomial time.</p>
+    </div>
+
+    <!-- Reduction Flow Diagram -->
+    <div class="reveal svg-container" style="height: 150px; margin-bottom: 40px;">
+      <svg id="svg-flowchart" viewBox="0 0 1000 150"></svg>
+    </div>
+
+    <!-- Accordions -->
+    <div class="accordion-container reveal">
+      
+      <!-- Accordion 1 -->
+      <div class="accordion-card">
+        <div class="accordion-header">
+          <h3 class="accordion-title">3-SAT <span class="math">≤p</span> Clique</h3>
+          <div class="accordion-icon">▼</div>
+        </div>
+        <div class="accordion-content">
+          <div style="padding: 20px 0;">
+            <p><strong>Given</strong>: A 3-CNF formula φ with k clauses: C₁ ∧ C₂ ∧ … ∧ Cₖ</p>
+            <p><strong>Construct graph G</strong>:</p>
+            <ul>
+              <li>For each literal in each clause, create a node. Total nodes = 3k.</li>
+              <li>Group nodes by clause.</li>
+              <li>Add edges between nodes IF: they are in different clause groups AND they are not complementary literals.</li>
+            </ul>
+            <p><strong>Claim</strong>: φ is satisfiable <span class="math">⟺</span> G has a clique of size k</p>
+            <p><strong>Proof sketch</strong>:</p>
+            <ul>
+              <li>(→) If φ is satisfiable, pick one true literal from each clause → these k nodes form a clique.</li>
+              <li>(←) If G has a clique of size k, it must pick one node per clause group. Literals can be simultaneously satisfied.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Accordion 2 -->
+      <div class="accordion-card">
+        <div class="accordion-header">
+          <h3 class="accordion-title">Clique <span class="math">≤p</span> Independent Set (via Complement)</h3>
+          <div class="accordion-icon">▼</div>
+        </div>
+        <div class="accordion-content">
+          <div style="padding: 20px 0;">
+            <ul>
+              <li>The reduction is the complement graph construction: given G, build Ḡ (same nodes, flip all edges).</li>
+              <li>S is a Clique of size k in G <span class="math">⟺</span> S is an Independent Set of size k in Ḡ.</li>
+              <li>Reduction runs in O(V²) time → polynomial.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Accordion 3 -->
+      <div class="accordion-card">
+        <div class="accordion-header">
+          <h3 class="accordion-title">Independent Set <span class="math">≤p</span> Vertex Cover</h3>
+          <div class="accordion-icon">▼</div>
+        </div>
+        <div class="accordion-content">
+          <div style="padding: 20px 0;">
+            <p><strong>Theorem</strong>: G has Independent Set of size k <span class="math">⟺</span> G has Vertex Cover of size n−k (where n = |V|)</p>
+            <p><strong>Proof</strong>:</p>
+            <ul>
+              <li>(→) Let S be an Ind. Set of size k. Let C = V \ S (size n−k). Every edge must have at least one endpoint NOT in S, i.e., in C. So C is a Vertex Cover.</li>
+              <li>(←) If C is a Vertex Cover of size n−k, then S = V \ C is an Ind. Set.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Summary Section -->
+  <section id="summary" class="section">
+    <div class="reveal center-text">
+      <h2>The Reduction Web</h2>
+      <div class="split" style="margin-top: 40px; text-align: left;">
+        <div class="card reveal">
+          <strong>1. Equivalence</strong><br>These problems are equivalent — solving one efficiently solves all.
+        </div>
+        <div class="card reveal">
+          <strong>2. Hardness</strong><br>All three are NP-Complete: in NP + NP-Hard via reduction from 3-SAT.
+        </div>
+        <div class="card reveal">
+          <strong>3. Open Question</strong><br>P vs NP remains unsolved — none have known polynomial algorithms.
+        </div>
+      </div>
+      <div class="reveal end-quote">
+        "If P = NP, the world changes forever."
+      </div>
+    </div>
+  </section>
+
+  <script>
+    gsap.registerPlugin(ScrollTrigger, TextPlugin);
+
+    // --- Global Nav & Progress ---
+    gsap.to("#progress-bar", {
+      width: "100%",
+      ease: "none",
+      scrollTrigger: { scrub: 0.3, start: "top top", end: "bottom bottom" }
+    });
+
+    // Nav active state update
+    const sections = gsap.utils.toArray(".section");
+    sections.forEach(section => {
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top 50%",
+        end: "bottom 50%",
+        onToggle: self => {
+          if (self.isActive) {
+            document.querySelectorAll(".nav-links a").forEach(link => link.classList.remove("active"));
+            const id = section.getAttribute("id");
+            const activeLink = document.querySelector(`.nav-links a[href="#${id}"]`);
+            if (activeLink) activeLink.classList.add("active");
+          }
+        }
+      });
+    });
+
+    // Smooth scroll for nav links
+    document.querySelectorAll('.nav-links a').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if(target) {
+          window.scrollTo({
+            top: target.offsetTop - 70,
+            behavior: 'smooth'
+          });
+        }
+      });
+    });
+
+    // Reveal animations
+    sections.forEach(section => {
+      const reveals = section.querySelectorAll(".reveal");
+      if(reveals.length > 0) {
+        gsap.from(reveals, {
+          y: 50, opacity: 0, duration: 0.8, stagger: 0.15,
+          scrollTrigger: { trigger: section, start: "top 80%" }
+        });
+      }
+    });
+
+    // --- Hero Section ---
+    gsap.from(".hero-title-word", {
+      y: 60, opacity: 0, stagger: 0.05, duration: 1, ease: "power3.out", delay: 0.2
+    });
+    gsap.to("#hero-subtitle", {
+      duration: 3, text: "Clique · Independent Set · Vertex Cover · Reductions",
+      delay: 1.2, ease: "none"
+    });
+
+    // Hero background Constellation
+    const heroBg = document.getElementById('hero-bg');
+    const nodesCount = 30;
+    let heroNodes = [];
+    for(let i=0; i<nodesCount; i++) {
+      let node = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      let r = Math.random() * 3 + 1;
+      let cx = Math.random() * 100 + "%";
+      let cy = Math.random() * 100 + "%";
+      node.setAttribute("r", r);
+      node.setAttribute("cx", cx);
+      node.setAttribute("cy", cy);
+      node.setAttribute("fill", "var(--cyan)");
+      node.setAttribute("opacity", Math.random() * 0.8 + 0.2);
+      heroBg.appendChild(node);
+      heroNodes.push(node);
+      
+      gsap.to(node, {
+        x: (Math.random() - 0.5) * 100,
+        y: (Math.random() - 0.5) * 100,
+        duration: Math.random() * 10 + 5,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut"
+      });
+    }
+
+    // Cursor particle trail and aura ripple effect in Hero
+    const heroSection = document.getElementById('hero');
+    const galacticAura = document.getElementById('galactic-aura');
+    heroSection.addEventListener('mousemove', (e) => {
+      const rect = heroBg.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
+
+      // Aura ripple/repel effect
+      if (galacticAura) {
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const dx = mouseX - centerX;
+        const dy = mouseY - centerY;
+        gsap.to(galacticAura, {
+          x: -dx * 0.5,
+          y: -dy * 0.5,
+          duration: 2,
+          ease: "power2.out"
+        });
+      }
+
+      let particle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      let r = Math.random() * 2 + 1;
+      particle.setAttribute("r", r);
+      particle.setAttribute("cx", mouseX);
+      particle.setAttribute("cy", mouseY);
+      // Alternate between cyan and amber for a cool effect
+      particle.setAttribute("fill", Math.random() > 0.5 ? "var(--cyan)" : "var(--amber)");
+      particle.setAttribute("opacity", 0.8);
+      particle.style.pointerEvents = "none";
+      heroBg.appendChild(particle);
+
+      gsap.to(particle, {
+        x: (Math.random() - 0.5) * 80,
+        y: (Math.random() - 0.5) * 80 + 20, // drift slightly downwards
+        opacity: 0,
+        scale: 0.5,
+        duration: Math.random() * 1 + 0.8,
+        ease: "power2.out",
+        onComplete: () => {
+          particle.remove();
+        }
+      });
+    });
+
+    // --- Euler Diagram ---
+    const eulerSvg = `
+      <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet">
+        <!-- NP-Hard -->
+        <ellipse cx="350" cy="200" rx="200" ry="140" class="euler-ellipse" id="euler-nph" stroke="var(--amber)"/>
+        <text x="500" y="100" fill="var(--amber)" class="euler-label euler-nph-label">NP-Hard</text>
+        
+        <!-- NP -->
+        <ellipse cx="250" cy="200" rx="200" ry="140" class="euler-ellipse" id="euler-np" stroke="var(--cyan)"/>
+        <text x="100" y="100" fill="var(--cyan)" class="euler-label euler-np-label">NP</text>
+
+        <!-- NP-Complete Intersection (clip path logic simulated visually) -->
+        <path d="M 300 80 A 200 140 0 0 0 300 320 A 200 140 0 0 0 300 80 Z" class="euler-npc-region" id="euler-npc-fill" />
+        <text x="300" y="150" text-anchor="middle" fill="var(--red)" class="euler-label euler-npc-label" font-weight="bold">NP-Complete</text>
+
+        <!-- P -->
+        <circle cx="150" cy="200" r="50" class="euler-ellipse" id="euler-p" stroke="var(--green)"/>
+        <text x="150" y="200" text-anchor="middle" dominant-baseline="middle" fill="var(--green)" class="euler-label euler-p-label">P</text>
+      </svg>
+    `;
+    document.getElementById("euler-container").innerHTML = eulerSvg;
+
+    ScrollTrigger.create({
+      trigger: "#foundations",
+      start: "top 60%",
+      onEnter: () => {
+        const tl = gsap.timeline();
+        tl.to(["#euler-nph", "#euler-np"], {strokeDashoffset: 0, duration: 1.5, ease: "power2.inOut"})
+          .to([".euler-nph-label", ".euler-np-label"], {opacity: 1, duration: 0.5}, "-=0.5")
+          .to("#euler-npc-fill", {fill: "rgba(255, 82, 82, 0.3)", duration: 1})
+          .to(".euler-npc-label", {opacity: 1, duration: 0.5}, "-=0.5")
+          .to("#euler-p", {strokeDashoffset: 0, duration: 1, ease: "power2.inOut"})
+          .to(".euler-p-label", {opacity: 1, duration: 0.5}, "-=0.5");
+      },
+      once: true
+    });
+
+    // --- Helper function to build 8-node circle graph ---
+    function buildGraph(svgId, edgesDef) {
+      const svg = document.getElementById(svgId);
+      const r = 150;
+      const nodes = 8;
+      const nodeElements = [];
+      const edgeElements = [];
+      
+      // Edges
+      edgesDef.forEach(edge => {
+        const a = edge[0] - 1;
+        const b = edge[1] - 1;
+        const angleA = (a / nodes) * 2 * Math.PI - Math.PI/2;
+        const angleB = (b / nodes) * 2 * Math.PI - Math.PI/2;
+        const x1 = Math.cos(angleA) * r;
+        const y1 = Math.sin(angleA) * r;
+        const x2 = Math.cos(angleB) * r;
+        const y2 = Math.sin(angleB) * r;
+        
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", x1); line.setAttribute("y1", y1);
+        line.setAttribute("x2", x2); line.setAttribute("y2", y2);
+        line.setAttribute("class", "edge");
+        // calculate length for dash offset
+        const length = Math.sqrt(Math.pow(x2-x1, 2) + Math.pow(y2-y1, 2));
+        line.setAttribute("stroke-dasharray", length);
+        line.setAttribute("stroke-dashoffset", length);
+        line.setAttribute("data-nodes", `${edge[0]}-${edge[1]}`);
+        svg.appendChild(line);
+        edgeElements.push(line);
+      });
+
+      // Nodes
+      for(let i=0; i<nodes; i++) {
+        const angle = (i / nodes) * 2 * Math.PI - Math.PI/2;
+        const x = Math.cos(angle) * r;
+        const y = Math.sin(angle) * r;
+        
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", "node-group");
+        g.style.transformOrigin = `${x}px ${y}px`; // for scaling
+        
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", x); circle.setAttribute("cy", y);
+        circle.setAttribute("r", 20);
+        circle.setAttribute("class", "node");
+        circle.setAttribute("id", `${svgId}-v${i+1}`);
+        circle.setAttribute("data-id", i+1);
+        
+        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        text.setAttribute("x", x); text.setAttribute("y", y);
+        text.setAttribute("class", "node-label");
+        text.textContent = `v${i+1}`;
+        
+        g.appendChild(circle); g.appendChild(text);
+        svg.appendChild(g);
+        nodeElements.push(g);
+        
+        // Tooltip interaction
+        circle.addEventListener('mouseenter', (e) => {
+          const tooltip = document.getElementById('tooltip');
+          tooltip.textContent = `Vertex ${i+1}`;
+          tooltip.style.opacity = 1;
+          tooltip.style.left = e.pageX + 10 + 'px';
+          tooltip.style.top = e.pageY + 10 + 'px';
+        });
+        circle.addEventListener('mouseleave', () => {
+          document.getElementById('tooltip').style.opacity = 0;
+        });
+      }
+      
+      return { svg, nodeElements, edgeElements };
+    }
+
+    // Define graph edges (v1-v8)
+    // Clique of size 4: v1, v2, v3, v4
+    const cliqueEdges = [
+      [1,2], [1,3], [1,4], [2,3], [2,4], [3,4], // Clique
+      [4,5], [5,6], [6,7], [7,8], [8,1], [2,7], [3,6] // Other edges
+    ];
+
+    // Ind Set of size 3: v1, v3, v6 (No edges between them)
+    const indSetEdges = [
+      [1,2], [2,3], [3,4], [4,5], [5,6], [6,7], [7,8], [8,1],
+      [2,7], [4,8]
+    ];
+
+    // VC size 4: v1, v3, v5, v7
+    const vcEdges = [
+      [1,2], [2,3], [3,4], [4,5], [5,6], [6,7], [7,8], [8,1],
+      [1,5], [3,7]
+    ];
+
+    const graphClique = buildGraph("svg-clique", cliqueEdges);
+    const graphIndSet = buildGraph("svg-indset", indSetEdges);
+    const graphVc = buildGraph("svg-vc", vcEdges);
+
+    // Initial setup: hide nodes for entrance animation
+    gsap.set([...graphClique.nodeElements, ...graphIndSet.nodeElements, ...graphVc.nodeElements], {scale: 0});
+
+    // --- Clique Animation ---
+    let tlClique;
+    function playClique() {
+      if(tlClique) tlClique.kill();
+      // Reset state
+      gsap.set(graphClique.nodeElements, {scale: 0});
+      gsap.set(graphClique.edgeElements, {strokeDashoffset: (i, el) => el.getAttribute("stroke-dasharray"), opacity: 1, strokeWidth: 2, stroke: "var(--border)"});
+      gsap.set(graphClique.svg.querySelectorAll('.node'), {attr: {class: "node"}});
+      document.getElementById("status-clique").innerText = "";
+
+      tlClique = gsap.timeline();
+      // Phase 1: Draw
+      tlClique.to(graphClique.nodeElements, {scale: 1, duration: 0.4, stagger: 0.05, ease: "back.out(1.7)"})
+              .to(graphClique.edgeElements, {strokeDashoffset: 0, duration: 0.6}, "-=0.2");
+      // Phase 2: Highlight Clique (1,2,3,4)
+      tlClique.addLabel("check")
+              .to(document.getElementById("status-clique"), {text: "Checking subsets...", duration: 1})
+              .to(graphClique.svg.querySelectorAll('.node'), {
+                opacity: (i, el) => [1,2,3,4].includes(parseInt(el.getAttribute("data-id"))) ? 1 : 0.3,
+                duration: 0.5
+              })
+              .to(graphClique.edgeElements, {
+                opacity: (i, el) => {
+                  const [u, v] = el.getAttribute("data-nodes").split("-").map(Number);
+                  return ([1,2,3,4].includes(u) && [1,2,3,4].includes(v)) ? 1 : 0.1;
+                },
+                strokeWidth: (i, el) => {
+                  const [u, v] = el.getAttribute("data-nodes").split("-").map(Number);
+                  return ([1,2,3,4].includes(u) && [1,2,3,4].includes(v)) ? 4 : 2;
+                },
+                stroke: (i, el) => {
+                  const [u, v] = el.getAttribute("data-nodes").split("-").map(Number);
+                  return ([1,2,3,4].includes(u) && [1,2,3,4].includes(v)) ? "var(--cyan)" : "var(--border)";
+                },
+                duration: 0.5
+              }, "<")
+              .add(() => {
+                [1,2,3,4].forEach(id => {
+                  document.getElementById(`svg-clique-v${id}`).classList.add("clique-node");
+                });
+              })
+              .to(document.getElementById("status-clique"), {text: "Clique of size 4 found ✓", duration: 1});
+    }
+    document.getElementById("btn-play-clique").onclick = playClique;
+    document.getElementById("btn-reset-clique").onclick = () => { if(tlClique) tlClique.progress(0).pause(); };
+
+    // --- Independent Set Animation ---
+    let tlIndSet;
+    function playIndSet() {
+      if(tlIndSet) tlIndSet.kill();
+      gsap.set(graphIndSet.nodeElements, {scale: 0});
+      gsap.set(graphIndSet.edgeElements, {strokeDashoffset: (i, el) => el.getAttribute("stroke-dasharray"), opacity: 1});
+      gsap.set(graphIndSet.svg.querySelectorAll('.node'), {attr: {class: "node"}});
+      document.getElementById("status-indset").innerText = "";
+
+      tlIndSet = gsap.timeline();
+      tlIndSet.to(graphIndSet.nodeElements, {scale: 1, duration: 0.4, stagger: 0.05, ease: "back.out(1.7)"})
+              .to(graphIndSet.edgeElements, {strokeDashoffset: 0, duration: 0.6}, "-=0.2")
+              .to(document.getElementById("status-indset"), {text: "Checking subsets...", duration: 1})
+              .to(graphIndSet.edgeElements, {opacity: 0.2, duration: 0.5}) // dim all edges
+              .add(() => {
+                [1,3,6].forEach(id => document.getElementById(`svg-indset-v${id}`).classList.add("indset-node"));
+              })
+              // Pulse the selected nodes
+              .to([document.getElementById(`svg-indset-v1`), document.getElementById(`svg-indset-v3`), document.getElementById(`svg-indset-v6`)], {
+                 scale: 1.2, duration: 0.3, yoyo: true, repeat: 1
+              })
+              .to(document.getElementById("status-indset"), {text: "Independent Set of size 3 found ✓", duration: 1});
+    }
+    document.getElementById("btn-play-indset").onclick = playIndSet;
+    document.getElementById("btn-reset-indset").onclick = () => { if(tlIndSet) tlIndSet.progress(0).pause(); };
+
+    // --- Vertex Cover Animation ---
+    let tlVc;
+    function playVc() {
+      if(tlVc) tlVc.kill();
+      gsap.set(graphVc.nodeElements, {scale: 0});
+      gsap.set(graphVc.edgeElements, {strokeDashoffset: (i, el) => el.getAttribute("stroke-dasharray"), stroke: "var(--border)"});
+      gsap.set(graphVc.svg.querySelectorAll('.node'), {attr: {class: "node"}, opacity: 1});
+      document.getElementById("status-vc").innerText = "";
+
+      tlVc = gsap.timeline();
+      tlVc.to(graphVc.nodeElements, {scale: 1, duration: 0.4, stagger: 0.05, ease: "back.out(1.7)"})
+          .to(graphVc.edgeElements, {strokeDashoffset: 0, duration: 0.6}, "-=0.2")
+          .to(document.getElementById("status-vc"), {text: "Selecting cover nodes...", duration: 1})
+          .add(() => {
+             [1,3,5,7].forEach(id => document.getElementById(`svg-vc-v${id}`).classList.add("vc-node"));
+          })
+          .to(graphVc.svg.querySelectorAll('.node'), {
+             opacity: (i, el) => [1,3,5,7].includes(parseInt(el.getAttribute("data-id"))) ? 1 : 0.3,
+             duration: 0.5
+          })
+          .to(document.getElementById("status-vc"), {text: "Verifying edges...", duration: 0.5});
+          
+      // Verify each edge (highlight)
+      graphVc.edgeElements.forEach((edge, i) => {
+        tlVc.to(edge, {stroke: "var(--green)", duration: 0.1}, `+=${i*0.05}`);
+      });
+      tlVc.to(document.getElementById("status-vc"), {text: "All edges covered! Vertex Cover of size 4 ✓", duration: 1});
+    }
+    document.getElementById("btn-play-vc").onclick = playVc;
+    document.getElementById("btn-reset-vc").onclick = () => { if(tlVc) tlVc.progress(0).pause(); };
+
+    // --- Flowchart SVG Generation ---
+    const flowSvg = document.getElementById("svg-flowchart");
+    const flowData = [
+      {id: "3sat", label: "3-SAT", x: 100, y: 75},
+      {id: "clique", label: "Clique", x: 350, y: 75},
+      {id: "indset", label: "Ind. Set", x: 600, y: 75},
+      {id: "vc", label: "Vertex Cover", x: 850, y: 75}
+    ];
+    flowData.forEach(d => {
+      // Box
+      const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      rect.setAttribute("x", d.x - 70); rect.setAttribute("y", d.y - 30);
+      rect.setAttribute("width", 140); rect.setAttribute("height", 60);
+      rect.setAttribute("rx", 8);
+      rect.setAttribute("fill", "var(--surface)");
+      rect.setAttribute("stroke", "var(--border)");
+      rect.setAttribute("stroke-width", 2);
+      rect.setAttribute("class", "flow-box");
+      flowSvg.appendChild(rect);
+      
+      // Text
+      const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      text.setAttribute("x", d.x); text.setAttribute("y", d.y);
+      text.setAttribute("fill", "var(--white)");
+      text.setAttribute("font-family", "'JetBrains Mono', monospace");
+      text.setAttribute("text-anchor", "middle");
+      text.setAttribute("dominant-baseline", "middle");
+      text.textContent = d.label;
+      text.setAttribute("class", "flow-text");
+      flowSvg.appendChild(text);
+    });
+
+    // Arrows
+    for(let i=0; i<3; i++) {
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", flowData[i].x + 70); line.setAttribute("y1", flowData[i].y);
+      line.setAttribute("x2", flowData[i+1].x - 70 - 10); line.setAttribute("y2", flowData[i+1].y);
+      line.setAttribute("stroke", "var(--muted)");
+      line.setAttribute("stroke-width", 2);
+      line.setAttribute("marker-end", "url(#arrowhead)");
+      line.setAttribute("class", "flow-arrow");
+      line.setAttribute("stroke-dasharray", 200);
+      line.setAttribute("stroke-dashoffset", 200);
+      flowSvg.appendChild(line);
+    }
+    // Arrow marker defs
+    const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+    defs.innerHTML = `<marker id="arrowhead" markerWidth="10" markerHeight="7" refX="0" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="var(--muted)"/></marker>`;
+    flowSvg.appendChild(defs);
+
+    ScrollTrigger.create({
+      trigger: "#svg-flowchart",
+      start: "top 80%",
+      onEnter: () => {
+        gsap.from(".flow-box", {scale: 0.8, opacity: 0, stagger: 0.2, duration: 0.5, ease: "back.out(1.7)"});
+        gsap.from(".flow-text", {opacity: 0, stagger: 0.2, duration: 0.5, delay: 0.2});
+        gsap.to(".flow-arrow", {strokeDashoffset: 0, stagger: 0.2, duration: 0.5, delay: 0.4});
+      },
+      once: true
+    });
+
+    // --- Accordions ---
+    document.querySelectorAll('.accordion-header').forEach(header => {
+      header.addEventListener('click', () => {
+        const content = header.nextElementSibling;
+        const icon = header.querySelector('.accordion-icon');
+        const isOpen = content.style.height && content.style.height !== '0px';
+        
+        // Close all
+        document.querySelectorAll('.accordion-content').forEach(c => {
+          gsap.to(c, {height: 0, duration: 0.3});
+        });
+        document.querySelectorAll('.accordion-icon').forEach(i => {
+          gsap.to(i, {rotation: 0, duration: 0.3});
+        });
+
+        if (!isOpen) {
+          gsap.to(content, {height: "auto", duration: 0.4, ease: "power2.out"});
+          gsap.to(icon, {rotation: 180, duration: 0.4});
+        }
+      });
+    });
+
+  </script>
+</body>
+</html>
